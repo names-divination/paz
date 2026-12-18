@@ -201,7 +201,7 @@ void solver::expand(const game_board& board,
 }
 
 void solver::evaluate(game_board& board, state& new_state) {
-    short int score = 0;
+    int score = 0;
     // TODO: should this be after??
     // scan the board to get the distance between each orb
     orb_distance distance[ORB_COUNT];
