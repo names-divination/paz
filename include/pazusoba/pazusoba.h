@@ -66,7 +66,6 @@ struct state {
     tiny prev;
     tiny curr;
     tiny step = 0;
-    tiny combo = 0;
     bool goal = false;
     long long int hash;
     short int score = MIN_STATE_SCORE;
