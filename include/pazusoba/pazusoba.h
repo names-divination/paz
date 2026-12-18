@@ -73,7 +73,15 @@ struct state {
     // if we don't include diagonals,
     // 64 bits can store 32 steps 2 * 32
     route_list route{0};
-    int operator>(const state& other) const { return score > other.score; }
+    int operator>(const state& other) const {
+    if (fire_combo != other.fire_combo)
+        return fire_combo > other.fire_combo;
+
+    if (combo != other.combo)
+        return combo > other.combo;
+
+    return score > other.score;
+}
 };
 
 enum PROFILE_NAME {
