@@ -113,10 +113,10 @@ state solver::adventure() {
                 index--;
             } else {
                 VISITED[curr.hash] = true;
-                if (curr.score > best_state.score) {
-                    best_state = curr;
-                    stop_count = 0;
-                }
+                if (curr > best_state) {
+    best_state = curr;
+    stop_count = 0;
+}
 
                 // break if empty boards are hit
                 if (curr.score == MIN_STATE_SCORE) {
