@@ -245,26 +245,24 @@ void solver::evaluate(game_board& board, state& new_state) {
         const auto& profile = PROFILES[i];
         switch (profile.name) {
             case target_combo: {
-                int target = profile.target;
-                if (target == -1) {
-                    // max combo
-                    score += combo * 20;
-                    if (combo == MAX_COMBO)
-                        goal++;
-                } else {
-                    // only do max target combo
-                    if (combo < target)
-                        score -= (7 - target) * 30;
-                    if (combo == target)
-                        score += 50;
-                    else if (target > 7)
-                        score -= 50;
+    const int target = profile.target;
 
-                    if (combo == target)
-                        goal++;
-                }
-            } break;
+    // 総コンボ数を評価
+    score += combo * 20;
 
+    if (target == -1) {
+        // -1 は従来どおり最大コンボを目指す設定
+        if (combo >= MAX_COMBO)
+            goal++;
+    } else if (combo >= target) {
+        // 目標以上なら達成
+        score += 50;
+        goal++;
+    } else {
+        // 未達なら不足分に応じて減点
+        score -= (target - combo) * 10;
+    }
+} break;
             case colour: {
                 int colour_counter[ORB_COUNT]{0};
                 for (const auto& c : list) {
@@ -286,29 +284,37 @@ void solver::evaluate(game_board& board, state& new_state) {
                 if (has_all_target_colours)
                     goal++;
             } break;
-
             case colour_combo: {
                 int colour_counter[ORB_COUNT]{0};
-                for (const auto& c : list) {
-                    colour_counter[c.info]++;
-                }
 
-                bool fulfilled = true;
-                for (int j = 0; j < ORB_COUNT; j++) {
-                    // this orb should be included
-                    if (profile.orbs[j]) {
-                        int colour_combo = colour_counter[j];
-                        // just add a tiny score, don't do too much
-                        if (colour_combo == 0)
-                            fulfilled = false;
-                        else if (colour_combo >= profile.target)
-                            score += 2;
-                    }
-                }
+    // 消されたコンボを色ごとに数える
+    for (const auto& c : list) {
+        colour_counter[c.info]++;
+    }
 
-                if (fulfilled)
-                    goal++;
-            } break;
+    bool fulfilled = true;
+
+    for (int j = 0; j < ORB_COUNT; j++) {
+        if (!profile.orbs[j])
+            continue;
+
+        const int count = colour_counter[j];
+        const int required = profile.target;
+
+        // 必要数に達するまでの進捗を評価
+        score += std::min(count, required) * 20;
+
+        if (count >= required) {
+            // 必要数を達成したら大きなボーナス
+            score += 500 + (count - required) * 5;
+        } else {
+            fulfilled = false;
+        }
+    }
+
+    if (fulfilled)
+        goal++;
+} break;
 
             case connected_orb: {
                 int target = profile.target;
