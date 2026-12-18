@@ -467,7 +467,15 @@ void solver::evaluate(game_board& board, state& new_state) {
             } break;
         }
     }
+    int fire_combo_count = 0;
 
+for (const auto& c : list) {
+    if (c.info == 1) {
+        fire_combo_count++;
+    }
+}
+
+new_state.fire_combo = fire_combo_count;
     new_state.combo = combo;
     new_state.score = score;
 
@@ -790,7 +798,7 @@ void solver::print_state(const state& state) const {
         printf("Invalid state\n");
         exit(-1);
     }
-
+    printf("Fire Combo: %d\n", state.fire_combo);
     printf("Score: %d\n", state.score);
     printf("Combo: %d/%d\n", state.combo, MAX_COMBO);
     printf("Step: %d\n", state.step);
