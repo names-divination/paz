@@ -60,6 +60,8 @@ enum DIRECTIONS {
 struct state {
     // could be improved by swapping indexes instead of copying
     game_board board{0};
+    tiny combo = 0;
+    tiny fire_combo = 0;
     tiny begin;
     tiny prev;
     tiny curr;
